@@ -4,6 +4,8 @@ from PySide6.QtWidgets import *
 from PySide6.QtCore import *
 from PySide6.QtGui import QFont, QColor, QPalette, QLinearGradient, QBrush
 import sys
+import os
+import pyqtgraph
 
 
 
@@ -13,7 +15,7 @@ class GameWindow(QMainWindow):
 
         # Rozmiar okna i nazwa okna
         self.setFixedSize(1400, 800)
-        self.setWindowTitle("Okno wizualizacji wyników")
+        self.setWindowTitle("App window")
 
 
         # Poniżej tworzymy główny layout okna, na którym będziemy rozmieszczać kontenery
@@ -40,6 +42,51 @@ class GameWindow(QMainWindow):
             }
         """
 
+        # Wygląd listy rozwijanej (QComboBox)
+        # Ścieżka do ikonki strzałki - liczona względem pliku GUI.py, żeby działała niezależnie od folderu uruchomienia
+        arrow_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arrow_down.svg").replace("\\", "/")
+        combo_style = f"""
+            QComboBox {{
+                background-color: rgba(15, 61, 36, 200);  /* Ciemna, lekko przezroczysta zieleń */
+                color: white;
+                border: 2px solid #4ade80;                /* Ta sama ramka co przyciski */
+                border-radius: 15px;
+                padding: 5px 15px;
+            }}
+            QComboBox:hover {{
+                background-color: #166534;                /* Jaśniejszy po najechaniu */
+            }}
+            QComboBox:on {{                               /* Gdy lista jest rozwinięta */
+                background-color: #15803d;
+            }}
+            QComboBox::drop-down {{                       /* Obszar ze strzałką */
+                border: none;
+                width: 45px;
+            }}
+            QComboBox::down-arrow {{
+                image: url("{arrow_path}");
+                width: 18px;
+                height: 18px;
+            }}
+            QComboBox QAbstractItemView {{                /* Rozwinięta lista */
+                background-color: #0f3d24;
+                color: white;
+                border: 2px solid #4ade80;
+                outline: none;                            /* Bez kropkowanej ramki fokusu */
+                padding: 5px;
+            }}
+            QComboBox QAbstractItemView::item {{          /* Pojedyncza opcja na liście */
+                padding: 8px 12px;                        /* Odstęp tekstu od krawędzi opcji */
+                border-radius: 8px;
+                color: white;
+            }}
+            QComboBox QAbstractItemView::item:hover,
+            QComboBox QAbstractItemView::item:selected {{ /* Opcja pod kursorem myszy */
+                background-color: #1f8a4c;                /* Trochę jaśniejsza zieleń */
+                color: white;
+            }}
+        """
+
         # 1. Tło okna - Ciemny gradient liniowy
         # Start: lewy dolny róg (0, wysokość) -> Koniec: prawy górny róg (szerokość, 0)
         gradient = QLinearGradient(0, 800, 1400, 0)
@@ -61,28 +108,107 @@ class GameWindow(QMainWindow):
         font = QFont("Segoe UI", 20)
         font.setBold(True)
 
-        big_font = QFont("Segoe UI", 120)
-        big_font.setBold(False)
+        buttom_text_font = QFont("Segoe UI", 30)
+        buttom_text_font.setBold(False)
 
 
 
         # Tworzenie Labelu i ustawianie
-        self.turn_label = QLabel("Witaj", self)
-        self.turn_label.setFont(label_font)
-        self.turn_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        main_layout.addWidget(self.turn_label, 1)
-        self.turn_label.setStyleSheet("color: white;")
+        self.main_label = QLabel("Mobile air pollution sensor", self)
+        self.main_label.setFont(label_font)
+        self.main_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.main_label.setStyleSheet("color: white;")
+        main_layout.addWidget(self.main_label, 1)
 
 
+        # Tutaj się znajduje główny (ten środkowy) kontener
+        main_container = QHBoxLayout()
+        main_container.setSpacing(20)
+
+
+        # poniżej jest lewa część środkowego kontenera
+        left_container = QVBoxLayout()
+
+        self.data_visualization = QLabel("data", self)
+        self.data_visualization.setFont(font)
+        self.data_visualization.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.data_visualization.setStyleSheet("color: white;")
+
+        left_container.addWidget(self.data_visualization, 1)
+
+
+        self.question = QLabel("Co chcesz na wykresie:", self)
+        self.question.setFont(font)
+        self.question.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.question.setStyleSheet("color: white;")
+
+        left_container.addWidget(self.question, 2)
+
+        
+        self.wybor = QComboBox()
+        self.wybor.setView(QListView())   # zwykła lista - dzięki temu działa styl ::item (hover, odstępy)
+        self.wybor.addItems(["Temperatura", "Wilgotność", "PM1.0", "PM2.5", "PM10"])
+        self.wybor.setFont(font)
+        self.wybor.view().setFont(font)   # ta sama czcionka na rozwiniętej liście
+        self.wybor.currentTextChanged.connect(self.zmiana_opcji)   # reaguje na wybór
+        self.wybor.setFixedHeight(60)
+        self.wybor.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.wybor.setStyleSheet(combo_style)
+
+        left_container.addWidget(self.wybor, 3)
+
+
+        self.button_3 = QPushButton("cos", self)
+        self.button_3.setFixedSize(300, 100)
+        self.button_3.setFont(font)
+        self.button_3.setStyleSheet(button_style)
+
+        left_container.addWidget(self.button_3, 4)
+
+
+        main_container.addLayout(left_container)
+
+
+        #Tutaj trzeba zrobić wykres i go dodać do main_container
+
+        # 4. Frame for a plot
+        self.plot_container = QFrame()
+        self.plot_container.setStyleSheet("""
+            QFrame {
+                background-color: #171040;      /* Kolor tła wykresu */
+                border-radius: 20px;            /* Zaokrąglenie rogów kontenera */
+                border: 1px solid #33FFFF;      /* Obwódka */
+            }
+        """)
+
+        # 5. Plot
+        self.plot_widget = pyqtgraph.PlotWidget()
+        self.plot_widget.setBackground('transparent') 
+        self.plot_widget.showAxis('left', False)
+        self.plot_widget.showAxis('bottom', False)
+        self.plot_widget.showGrid(x=True, y=True, alpha=0.2)
+        self.plot_widget.setYRange(-1, 1)
+        self.plot_widget.setXRange(0, 16000)
+        self.plot_widget.setAntialiasing(True)
+
+        self.curve = self.plot_widget.plot(pen=pyqtgraph.mkPen(color=(0, 200, 255), width=2))
+
+        main_container.addWidget(self.plot_widget, 2)
+
+
+        main_layout.addLayout(main_container)
+
+
+        # Tutaj się znajduje dolny kontainer
 
         button_layout = QHBoxLayout()          # bez argumentu, bo rodzicem będzie main_layout
         button_layout.setSpacing(20)
 
         # SAVE button
         self.save_button = QPushButton("SAVE", self)
-        self.save_button.clicked.connect(self.close) 
+        #self.save_button.clicked.connect(tutaj trzeba funkcje podać, co ma robic przycisk) 
         self.save_button.setFixedSize(300, 100)
-        self.save_button.setFont(QFont("Segoe UI", 50))
+        self.save_button.setFont(buttom_text_font)
         self.save_button.setStyleSheet(button_style)
         
         button_layout.addWidget(self.save_button, 1)
@@ -90,10 +216,10 @@ class GameWindow(QMainWindow):
 
 
         # EXIT button 
-        self.exit_button = QPushButton("Exit", self)
+        self.exit_button = QPushButton("EXIT", self)
         self.exit_button.clicked.connect(self.close) 
         self.exit_button.setFixedSize(300, 100)
-        self.exit_button.setFont(QFont("Segoe UI", 50))
+        self.exit_button.setFont(buttom_text_font)
         self.exit_button.setStyleSheet(button_style)
 
         button_layout.addWidget(self.exit_button, 2)
@@ -102,15 +228,10 @@ class GameWindow(QMainWindow):
         main_layout.addLayout(button_layout)
 
 
+    def zmiana_opcji(self, tekst):
+        print("Wybrano:", tekst)
 
 
-        
-
-
-
-    def klikniecie_przycisku_1(self):
-        self.button_1.setText("x")
-    
 
 app = QApplication(sys.argv)
 
