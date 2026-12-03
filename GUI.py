@@ -8,6 +8,16 @@ import os
 import pyqtgraph
 
 
+class ClickSlider(QSlider):
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            # zamiana pozycji kliknięcia (w pikselach) na wartość suwaka
+            wartosc = QStyle.sliderValueFromPosition(
+                self.minimum(), self.maximum(),
+                int(event.position().x()), self.width())
+            self.setValue(wartosc)
+        super().mousePressEvent(event)   # dzięki temu dalej działa przeciąganie
+
 
 class GameWindow(QMainWindow):
     def __init__(self):
@@ -87,6 +97,36 @@ class GameWindow(QMainWindow):
             }}
         """
 
+        # Wygląd suwaka (QSlider)
+        slider_style = """
+            QSlider {
+                background: transparent;
+                min-height: 32px;               /* Miejsce na uchwyt, żeby nie był przycięty */
+            }
+            QSlider::groove:horizontal {        /* Rowek */
+                height: 8px;
+                background-color: #0f3d24;
+                border-radius: 4px;
+            }
+            QSlider::sub-page:horizontal {      /* Wypełniona część, na lewo od uchwytu */
+                background-color: #4ade80;
+                border-radius: 4px;
+            }
+            QSlider::handle:horizontal {        /* Uchwyt */
+                width: 20px;
+                margin: -8px 0;                 /* Uchwyt wystaje ponad i pod rowek */
+                background-color: #166534;
+                border: 2px solid #4ade80;
+                border-radius: 12px;
+            }
+            QSlider::handle:horizontal:hover {
+                background-color: #15803d;      /* Jaśniejszy po najechaniu */
+            }
+            QSlider::handle:horizontal:pressed {
+                background-color: #0f3d24;      /* Ciemny po kliknięciu */
+            }
+        """
+
         # 1. Tło okna - Ciemny gradient liniowy
         # Start: lewy dolny róg (0, wysokość) -> Koniec: prawy górny róg (szerokość, 0)
         gradient = QLinearGradient(0, 800, 1400, 0)
@@ -106,7 +146,7 @@ class GameWindow(QMainWindow):
         label_font.setBold(True)
 
         font = QFont("Segoe UI", 20)
-        font.setBold(True)
+        font.setBold(False)
 
         buttom_text_font = QFont("Segoe UI", 30)
         buttom_text_font.setBold(False)
@@ -137,6 +177,7 @@ class GameWindow(QMainWindow):
         left_container.addWidget(self.data_visualization, 1)
 
 
+        # label do wyboru modułu na wykresie:
         self.question = QLabel("Co chcesz na wykresie:", self)
         self.question.setFont(font)
         self.question.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -144,7 +185,7 @@ class GameWindow(QMainWindow):
 
         left_container.addWidget(self.question, 2)
 
-        
+        # Rozwijane opcje wyboru do wyświetlania na wykresie:
         self.wybor = QComboBox()
         self.wybor.setView(QListView())   # zwykła lista - dzięki temu działa styl ::item (hover, odstępy)
         self.wybor.addItems(["Temperatura", "Wilgotność", "PM1.0", "PM2.5", "PM10"])
@@ -158,12 +199,33 @@ class GameWindow(QMainWindow):
         left_container.addWidget(self.wybor, 3)
 
 
-        self.button_3 = QPushButton("cos", self)
+        # label do paska zakresu czasu na wykresie:
+        self.time_label = QLabel("Zakres czasu na wykresie:", self)
+        self.time_label.setFont(font)
+        self.time_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.time_label.setStyleSheet("color: white;")
+
+        left_container.addWidget(self.time_label, 4)
+
+
+        self.time_slider = ClickSlider(Qt.Orientation.Horizontal)
+        self.time_slider.setRange(10, 600)      # min i max, u Ciebie w sekundach
+        self.time_slider.setValue(60)           # wartość startowa
+        self.time_slider.setSingleStep(10)      # krok dla strzałek na klawiaturze
+        self.time_slider.setPageStep(50)        # krok po kliknięciu w rowek obok uchwytu
+
+        self.time_slider.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.time_slider.setStyleSheet(slider_style)
+
+        left_container.addWidget(self.time_slider)
+
+
+        self.button_3 = QPushButton(r"cos(x)", self)
         self.button_3.setFixedSize(300, 100)
         self.button_3.setFont(font)
         self.button_3.setStyleSheet(button_style)
 
-        left_container.addWidget(self.button_3, 4)
+        left_container.addWidget(self.button_3, 5)
 
 
         main_container.addLayout(left_container)
