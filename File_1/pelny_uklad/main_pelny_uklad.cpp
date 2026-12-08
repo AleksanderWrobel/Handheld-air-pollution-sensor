@@ -147,13 +147,13 @@ void rysujEkran() {
 // Dioda 2: tryb zdalny (fioletowy)
 void ustawDiody() {
   uint32_t status;
-  if (!pom.sapms)                                status = leds.Color(255, 160, 0);
-  else if (millis() - pom.ostatniPms > 5000)     status = leds.Color(255, 0, 0);
-  else                                           status = leds.Color(0, 255, 0);
+  if (!pom.sapms)                                status = leds.Color(25, 16, 0);
+  else if (millis() - pom.ostatniPms > 5000)     status = leds.Color(25, 0, 0);
+  else                                           status = leds.Color(0, 25, 0);
 
   leds.setPixelColor(0, status);
-  leds.setPixelColor(1, trybZdalny ? 0 : leds.Color(0, 0, 255));
-  leds.setPixelColor(2, trybZdalny ? leds.Color(180, 0, 255) : 0);
+  leds.setPixelColor(1, trybZdalny ? 0 : leds.Color(0, 0, 255/10));
+  leds.setPixelColor(2, trybZdalny ? leds.Color(180/10, 0, 255/10) : 0);
   leds.show();
 }
 
@@ -169,7 +169,7 @@ void setup() {
   lcd.begin(16, 2);
   dht.begin();
   leds.begin();
-  leds.setBrightness(40);
+  leds.setBrightness(4);
 
   trybZdalny = (digitalRead(PIN_MODE) == LOW);
   przelacznik.stabilny = przelacznik.ostatni = digitalRead(PIN_MODE);

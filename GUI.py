@@ -1,7 +1,5 @@
 # GUI
 
-
-
 from PySide6.QtWidgets import *
 from PySide6.QtCore import *
 from PySide6.QtGui import QFont, QColor, QPalette, QLinearGradient, QBrush
@@ -462,11 +460,11 @@ class AppWindow(QMainWindow):
 
             
     def pokaz_dane(self):
-        self.temp_label.setText(f"Temperatura: {self.dane["temp"][-1]:.2f} °C")
-        self.wilg_label.setText(f"Wilgotność: {self.dane["wilg"][-1]:.2f} %")
-        self.PM1_0_label.setText(f"PM1.0: {self.dane["pm1.0"][-1]:.2f} µg/m³")
-        self.PM2_5_label.setText(f"PM2.5: {self.dane["pm2.5"][-1]:.2f} µg/m³")
-        self.PM10_label.setText(f"PM10: {self.dane["pm10"][-1]:.2f} µg/m³")
+        self.temp_label.setText(f"Temperatura: {self.dane['temp'][-1]:.2f} °C")
+        self.wilg_label.setText(f"Wilgotność: {self.dane['wilg'][-1]:.2f} %")
+        self.PM1_0_label.setText(f"PM1.0: {self.dane['pm1.0'][-1]:.2f} µg/m³")
+        self.PM2_5_label.setText(f"PM2.5: {self.dane['pm2.5'][-1]:.2f} µg/m³")
+        self.PM10_label.setText(f"PM10: {self.dane['pm10'][-1]:.2f} µg/m³")
         # pozostałe cztery analogicznie
 
 

@@ -14,6 +14,8 @@
 
 #include <Arduino.h>
 
+
+
 const int PIN_PMS_RX = D0;  // tu wchodzi TX czujnika
 
 // Wartosci z jednej ramki PMS5003
@@ -66,6 +68,8 @@ bool czytajPms(Stream &s, PomiarPM &wynik) {
   }
   return false;
 }
+
+
 
 void setup() {
   Serial.begin(115200);
