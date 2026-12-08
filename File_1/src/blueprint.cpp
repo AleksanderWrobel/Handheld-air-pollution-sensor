@@ -24,7 +24,7 @@ const int PIN_MODE     = D9;   // przelacznik trybu
 const int PIN_BTN_NEXT = D10;  // przycisk 2: nastepna wartosc
 
 // W Wokwi DHT22, na prawdziwym sprzecie zmien na DHT11
-#define DHT_TYPE DHT22
+#define DHT_TYPE DHT11
 
 // ---------------- Urzadzenia ----------------
 // DS, SHCP, STCP, a potem wyjscia rejestru Q dla RS, E, D4, D5, D6, D7
